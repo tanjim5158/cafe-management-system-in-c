@@ -140,7 +140,10 @@ void placeOrder(int id, int qty) {
     }
 
     struct Node *newNode = createNode(id, item->name, item->price, qty);
-    if (!newNode) return;
+    if (!newNode) {
+        printf("Error: Memory allocation failed.\n");
+        return;
+    }
 
     if (pending == NULL) {
         pending = newNode;
@@ -150,7 +153,11 @@ void placeOrder(int id, int qty) {
         p->next = newNode;
         newNode->prev = p;
     }
+
+    // Calculate and display total amount
+    float total = item->price * qty;
     printf("Order placed successfully!\n");
+    printf("Total amount to pay: $%.2f\n", total);
 }
 
 void showPending() {
