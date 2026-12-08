@@ -37,7 +37,9 @@ typedef struct {
 
 MenuNode* createMenuNode(int id, char name[], float price) {
     MenuNode* newNode = (MenuNode*)malloc(sizeof(MenuNode));
-    if (!newNode) return NULL;
+    if (!newNode) {
+        return NULL;
+    }
     newNode->id = id;
     strcpy(newNode->name, name);
     newNode->price = price;
@@ -47,7 +49,9 @@ MenuNode* createMenuNode(int id, char name[], float price) {
 }
 
 MenuNode* insertMenu(MenuNode* root, int id, char name[], float price) {
-    if (!root) return createMenuNode(id, name, price);
+    if (!root) {
+        return createMenuNode(id, name, price);
+    }
     if (id < root->id) {
         root->left = insertMenu(root->left, id, name, price);
     } else if (id > root->id) {
@@ -57,8 +61,13 @@ MenuNode* insertMenu(MenuNode* root, int id, char name[], float price) {
 }
 
 MenuNode* searchMenu(MenuNode* root, int id) {
-    if (!root || root->id == id) return root;
-    return (id < root->id) ? searchMenu(root->left, id) : searchMenu(root->right, id);
+    if (!root || root->id == id) {
+        return root;
+    }
+    if (id < root->id) {
+        return searchMenu(root->left, id);
+    }
+    return searchMenu(root->right, id);
 }
 
 void displayMenu(MenuNode* root) {
@@ -84,7 +93,9 @@ void initQueue(OrderQueue *q) {
 
 void enqueue(OrderQueue *q, int id, char name[], int qty, float price) {
     Order* n = (Order*)malloc(sizeof(Order));
-    if (!n) return;
+    if (!n) {
+        return;
+    }
     n->orderId = id;
     strcpy(n->itemName, name);
     n->quantity = qty;
@@ -99,19 +110,24 @@ void enqueue(OrderQueue *q, int id, char name[], int qty, float price) {
 }
 
 Order* dequeue(OrderQueue *q) {
-    if (!q->front) return NULL;
+    if (!q->front) {
+        return NULL;
+    }
     Order* t = q->front;
     q->front = q->front->next;
-    if (!q->front) q->rear = NULL;
+    if (!q->front) {
+        q->rear = NULL;
+    }
     return t;
 }
 
 void displayOrders(OrderQueue *q) {
-    printf("Developer LinkedIn: https://www.linkedin.com/in/tanjim5158\n");
     for (Order* t = q->front; t; t = t->next) {
         printf("ID: %d | %-15s | Qty: %d | $%.2f\n", t->orderId, t->itemName, t->quantity, t->price * t->quantity);
     }
-    if (!q->front) printf("No pending orders.\n");
+    if (!q->front) {
+        printf("No pending orders.\n");
+    }
 }
 
 void initStack(OrderStack *s) {
@@ -120,7 +136,9 @@ void initStack(OrderStack *s) {
 
 void push(OrderStack *s, int id, char name[], int qty, float price) {
     HistoryNode* n = (HistoryNode*)malloc(sizeof(HistoryNode));
-    if (!n) return;
+    if (!n) {
+        return;
+    }
     n->orderId = id;
     strcpy(n->itemName, name);
     n->quantity = qty;
@@ -130,15 +148,17 @@ void push(OrderStack *s, int id, char name[], int qty, float price) {
 }
 
 void displayHistory(OrderStack *s) {
-    printf("Developer LinkedIn: https://www.linkedin.com/in/tanjim5158\n");
     for (HistoryNode* t = s->top; t; t = t->next) {
         printf("ID: %d | %-15s | Qty: %d | $%.2f\n", t->orderId, t->itemName, t->quantity, t->price * t->quantity);
     }
-    if (!s->top) printf("No order history.\n");
+    if (!s->top) {
+        printf("No order history.\n");
+    }
 }
 
 int main() {
-    int c, choice;
+    int c;
+    int choice;
     MenuNode* menuRoot = NULL;
     OrderQueue orders;
     initQueue(&orders);
@@ -152,53 +172,75 @@ int main() {
     insertMenu(menuRoot, 105, "Muffin", 2.75);
 
     int orderIdCounter = 1;
+
     while (1) {
         printf("\n1. Menu | 2. Order | 3. Orders | 4. Serve | 5. History | 6. Exit\nChoice: ");
-        if (scanf("%d", &choice) != 1) break;
+        if (scanf("%d", &choice) != 1) {
+            break;
+        }
         while ((c = getchar()) != '\n' && c != EOF);
+
         switch (choice) {
-            case 1:
+            case 1: {
                 printf("\nMenu:\n");
                 displayMenu(menuRoot);
                 break;
+            }
             case 2: {
-                int id, qty;
+                int id;
+                int qty;
                 displayMenu(menuRoot);
                 printf("Item ID: ");
-                if (scanf("%d", &id) != 1) { while((c=getchar())!='\n'); break; }
+                if (scanf("%d", &id) != 1) {
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    break;
+                }
                 while ((c = getchar()) != '\n' && c != EOF);
                 printf("Qty: ");
-                if (scanf("%d", &qty) != 1 || qty < 1) { printf("Invalid.\n"); break; }
+                if (scanf("%d", &qty) != 1 || qty < 1) {
+                    printf("Invalid.\n");
+                    break;
+                }
                 while ((c = getchar()) != '\n' && c != EOF);
                 MenuNode* it = searchMenu(menuRoot, id);
                 if (it) {
                     enqueue(&orders, orderIdCounter++, it->name, qty, it->price);
                     printf("Order: %dx %s\n", qty, it->name);
-                } else printf("Not found.\n");
+                } else {
+                    printf("Not found.\n");
+                }
                 break;
             }
-            case 3:
+            case 3: {
                 displayOrders(&orders);
                 break;
+            }
             case 4: {
                 Order* s = dequeue(&orders);
                 if (s) {
                     printf("Serving: %dx %s\n", s->quantity, s->itemName);
                     push(&history, s->orderId, s->itemName, s->quantity, s->price);
                     free(s);
-                } else printf("No orders.\n");
+                } else {
+                    printf("No orders.\n");
+                }
                 break;
             }
-            case 5:
+            case 5: {
                 displayHistory(&history);
                 break;
-            case 6:
+            }
+            case 6: {
                 freeTree(menuRoot);
                 return 0;
-            default:
+            }
+            default: {
                 printf("Invalid.\n");
+                break;
+            }
         }
     }
+
     freeTree(menuRoot);
     return 0;
 }
