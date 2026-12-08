@@ -43,6 +43,42 @@ struct MenuNode* insertMenu(struct MenuNode* root, int id, char name[], float pr
     return root;
 }
 
+struct MenuNode* findMin(struct MenuNode* root) {
+    while (root->left != NULL) root = root->left;
+    return root;
+}
+
+struct MenuNode* deleteMenu(struct MenuNode* root, int id) {
+    if (root == NULL) return NULL;
+
+    if (id < root->id) {
+        root->left = deleteMenu(root->left, id);
+    } else if (id > root->id) {
+        root->right = deleteMenu(root->right, id);
+    } else {
+        // Node found
+        if (root->left == NULL && root->right == NULL) {
+            free(root);
+            return NULL;
+        } else if (root->left == NULL) {
+            struct MenuNode *temp = root->right;
+            free(root);
+            return temp;
+        } else if (root->right == NULL) {
+            struct MenuNode *temp = root->left;
+            free(root);
+            return temp;
+        } else {
+            struct MenuNode *temp = findMin(root->right);
+            root->id = temp->id;
+            strcpy(root->name, temp->name);
+            root->price = temp->price;
+            root->right = deleteMenu(root->right, temp->id);
+        }
+    }
+    return root;
+}
+
 struct MenuNode* searchMenu(struct MenuNode* root, int id) {
     if (root == NULL || root->id == id) return root;
     if (id < root->id) return searchMenu(root->left, id);
@@ -142,7 +178,7 @@ int main() {
 
     int choice, id, qty;
     while (1) {
-        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Exit\nEnter choice: ");
+        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Delete Menu Item\n7. Exit\nEnter choice: ");
         if (scanf("%d", &choice) != 1) break;
 
         switch (choice) {
@@ -170,6 +206,18 @@ int main() {
                 showHistory();
                 break;
             case 6:
+                printf("\n--- Cafe Menu ---\n");
+                displayMenu(menuRoot);
+                printf("Enter item ID to delete: ");
+                scanf("%d", &id);
+                if (searchMenu(menuRoot, id) != NULL) {
+                    menuRoot = deleteMenu(menuRoot, id);
+                    printf("Item deleted successfully!\n");
+                } else {
+                    printf("Item not found!\n");
+                }
+                break;
+            case 7:
                 return 0;
             default:
                 printf("Invalid choice!\n");
