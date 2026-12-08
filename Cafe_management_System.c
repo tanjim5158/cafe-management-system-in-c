@@ -135,8 +135,9 @@ void placeOrder(int id, int qty) {
         return;
     }
     if (qty > 100) {
-        printf("Order limit is 100 pieces! Setting quantity to 100.\n");
-        qty = 100;
+        printf("Order limit is 100 pieces.\n");
+        printf("You can order up to 100 pieces. Please place the order again.\n");
+        return;
     }
 
     struct Node *newNode = createNode(id, item->name, item->price, qty);
