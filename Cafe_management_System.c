@@ -7,6 +7,7 @@ struct MenuNode {
     int id;
     char name[50];
     float price;
+    int available;  // 1 = Available, 0 = Unavailable
     struct MenuNode *left, *right;
 };
 
@@ -32,6 +33,7 @@ struct MenuNode* createMenuNode(int id, char name[], float price) {
     newNode->id = id;
     strcpy(newNode->name, name);
     newNode->price = price;
+    newNode->available = 1;  // Default: Available
     newNode->left = newNode->right = NULL;
     return newNode;
 }
@@ -73,6 +75,7 @@ struct MenuNode* deleteMenu(struct MenuNode* root, int id) {
             root->id = temp->id;
             strcpy(root->name, temp->name);
             root->price = temp->price;
+            root->available = temp->available;
             root->right = deleteMenu(root->right, temp->id);
         }
     }
@@ -85,10 +88,25 @@ struct MenuNode* searchMenu(struct MenuNode* root, int id) {
     return searchMenu(root->right, id);
 }
 
+// Helper: Mark menu item as unavailable
+void markItemUnavailable(struct MenuNode** root, int id) {
+    if (!root || !*root) return;
+    if ((*root)->id == id) {
+        (*root)->available = 0;
+    } else if (id < (*root)->id) {
+        markItemUnavailable(&(*root)->left, id);
+    } else {
+        markItemUnavailable(&(*root)->right, id);
+    }
+}
+
 void displayMenu(struct MenuNode* root) {
     if (root != NULL) {
         displayMenu(root->left);
-        printf("%d. %s - $%.2f\n", root->id, root->name, root->price);
+        if (root->available)
+            printf("%d. %s - $%.2f\n", root->id, root->name, root->price);
+        else
+            printf("%d. %s - $%.2f (Unavailable)\n", root->id, root->name, root->price);
         displayMenu(root->right);
     }
 }
@@ -111,6 +129,14 @@ void placeOrder(int id, int qty) {
     if (item == NULL) {
         printf("Item not found!\n");
         return;
+    }
+    if (item->available == 0) {
+        printf("Item is currently unavailable!\n");
+        return;
+    }
+    if (qty > 100) {
+        printf("Order limit is 100 pieces! Setting quantity to 100.\n");
+        qty = 100;
     }
 
     struct Node *newNode = createNode(id, item->name, item->price, qty);
@@ -181,7 +207,7 @@ int main() {
     char name[50];
 
     while (1) {
-        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Add Menu Item\n7. Delete Menu Item\n8. Exit\nEnter choice: ");
+        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Add Menu Item\n7. Delete Menu Item\n8. Mark Item Unavailable\n9. Exit\nEnter choice: ");
         if (scanf("%d", &choice) != 1) break;
 
         switch (choice) {
@@ -215,7 +241,13 @@ int main() {
                     printf("Item ID already exists!\n");
                 } else {
                     printf("Enter item name: ");
-                    scanf("%s", name);
+                    // Clear input buffer
+                    int c;
+                    while ((c = getchar()) != '\n' && c != EOF);
+                    if (fgets(name, sizeof(name), stdin) != NULL) {
+                        // Remove trailing newline if present
+                        name[strcspn(name, "\n")] = 0;
+                    }
                     printf("Enter item price: ");
                     scanf("%f", &price);
                     menuRoot = insertMenu(menuRoot, id, name, price);
@@ -235,6 +267,14 @@ int main() {
                 }
                 break;
             case 8:
+                printf("\n--- Cafe Menu ---\n");
+                displayMenu(menuRoot);
+                printf("Enter item ID to mark unavailable: ");
+                scanf("%d", &id);
+                markItemUnavailable(&menuRoot, id);
+                printf("Item marked unavailable.\n");
+                break;
+            case 9:
                 return 0;
             default:
                 printf("Invalid choice!\n");
