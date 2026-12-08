@@ -177,8 +177,11 @@ int main() {
     insertMenu(menuRoot, 105, "Muffin", 2.75);
 
     int choice, id, qty;
+    float price;
+    char name[50];
+
     while (1) {
-        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Delete Menu Item\n7. Exit\nEnter choice: ");
+        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Add Menu Item\n7. Delete Menu Item\n8. Exit\nEnter choice: ");
         if (scanf("%d", &choice) != 1) break;
 
         switch (choice) {
@@ -206,6 +209,20 @@ int main() {
                 showHistory();
                 break;
             case 6:
+                printf("Enter new item ID: ");
+                scanf("%d", &id);
+                if (searchMenu(menuRoot, id) != NULL) {
+                    printf("Item ID already exists!\n");
+                } else {
+                    printf("Enter item name: ");
+                    scanf("%s", name);
+                    printf("Enter item price: ");
+                    scanf("%f", &price);
+                    menuRoot = insertMenu(menuRoot, id, name, price);
+                    printf("Menu item added successfully!\n");
+                }
+                break;
+            case 7:
                 printf("\n--- Cafe Menu ---\n");
                 displayMenu(menuRoot);
                 printf("Enter item ID to delete: ");
@@ -217,7 +234,7 @@ int main() {
                     printf("Item not found!\n");
                 }
                 break;
-            case 7:
+            case 8:
                 return 0;
             default:
                 printf("Invalid choice!\n");
