@@ -201,18 +201,32 @@ void showHistory() {
     }
 }
 
-// Cancel pending order function (fixes memory leak / incorrect free behavior)
+// Cancel the last pending order from the linked list
 void cancelOrder() {
     if (pending == NULL) {
         printf("No pending orders to cancel.\n");
         return;
     }
 
-    struct Node *temp = pending;
-    pending = pending->next;
-    if (pending != NULL) pending->prev = NULL;
+    // If there is only one order in the pending list
+    if (pending->next == NULL) {
+        struct Node *temp = pending;
+        pending = NULL;
+        printf("Last order cancelled: %s\n", temp->name);
+        free(temp);
+        return;
+    }
 
-    printf("Order cancelled: %s\n", temp->name);
+    // Traverse to the last node of the doubly linked list
+    struct Node *temp = pending;
+    while (temp->next != NULL) {
+        temp = temp->next;
+    }
+
+    // Unlink the last node
+    temp->prev->next = NULL;
+
+    printf("Last order cancelled: %s\n", temp->name);
     free(temp);
 }
 
@@ -230,7 +244,7 @@ int main() {
     while (1) {
         printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Add Menu Item\n7. Delete Menu Item\n8. Mark Item Unavailable\n9. Cancel Order\n10. Exit\nEnter choice: ");
         if (scanf("%d", &choice) != 1) {
-            while (getchar() != '\n'); // clear input buffer on non-integer input
+            while (getchar() != '\n');
             printf("Invalid input!\n");
             continue;
         }
@@ -286,7 +300,7 @@ int main() {
                 }
 
                 printf("Enter item name: ");
-                while (getchar() != '\n'); // clear newline
+                while (getchar() != '\n');
                 if (fgets(name, sizeof(name), stdin) != NULL) {
                     name[strcspn(name, "\n")] = '\0';
                 }
@@ -338,7 +352,7 @@ int main() {
                 }
                 break;
             case 9:
-                printf("\n--- Cancel Pending Order ---\n");
+                printf("\n--- Cancel Last Pending Order ---\n");
                 cancelOrder();
                 break;
             case 10:
