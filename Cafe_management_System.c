@@ -135,8 +135,8 @@ void placeOrder(int id, int qty) {
         return;
     }
     if (qty > 100) {
-        printf("Order limit is 100 pieces.\n");
-        printf("You can order up to 100 pieces. Please place the order again.\n");
+        printf("You can order maximum 100 pieces.\n");
+        printf("Please place the order again.\n");
         return;
     }
 
@@ -155,10 +155,8 @@ void placeOrder(int id, int qty) {
         newNode->prev = p;
     }
 
-    // Calculate and display total amount
-    float total = item->price * qty;
     printf("Order placed successfully!\n");
-    printf("Total amount to pay: $%.2f\n", total);
+    printf("Total amount to pay: $%.2f\n", item->price * qty);
 }
 
 void showPending() {
@@ -203,19 +201,47 @@ void showHistory() {
     }
 }
 
+// Cancel pending order function
+void cancelOrder() {
+    if (pending == NULL) {
+        printf("No pending orders to cancel.\n");
+        return;
+    }
+
+    struct Node *temp = pending;
+    pending = pending->next;
+    if (pending != NULL) pending->prev = NULL;
+
+    temp->next = temp->prev = NULL;
+
+    // Add to history or just free? The prompt says "cancel pending order".
+    // Typically, we might just free it or move to history. Let's move to history as "cancelled".
+    if (historyHead == NULL) {
+        historyHead = historyTail = temp;
+    } else {
+        historyTail->next = temp;
+        temp->prev = historyTail;
+        historyTail = temp;
+    }
+
+    printf("Order cancelled: %s\n", temp->name);
+    printf("Freeing memory...\n");
+    free(temp);
+}
+
 int main() {
     menuRoot = insertMenu(menuRoot, 103, "Latte", 4.00);
-    insertMenu(menuRoot, 101, "Espresso", 2.50);
-    insertMenu(menuRoot, 102, "Cappuccino", 3.50);
-    insertMenu(menuRoot, 104, "Croissant", 3.00);
-    insertMenu(menuRoot, 105, "Muffin", 2.75);
+    menuRoot = insertMenu(menuRoot, 101, "Espresso", 2.50);
+    menuRoot = insertMenu(menuRoot, 102, "Cappuccino", 3.50);
+    menuRoot = insertMenu(menuRoot, 104, "Black Coffee", 3.00);
+    menuRoot = insertMenu(menuRoot, 105, "Muffin", 2.75);
 
     int choice, id, qty;
     float price;
     char name[50];
 
     while (1) {
-        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Add Menu Item\n7. Delete Menu Item\n8. Mark Item Unavailable\n9. Exit\nEnter choice: ");
+        printf("\n1. Show Menu\n2. Place Order\n3. Pending Orders\n4. Serve Order\n5. Order History\n6. Add Menu Item\n7. Delete Menu Item\n8. Mark Item Unavailable\n9. Cancel Order\n10. Exit\nEnter choice: ");
         if (scanf("%d", &choice) != 1) break;
 
         switch (choice) {
@@ -228,10 +254,15 @@ int main() {
                 displayMenu(menuRoot);
                 printf("Enter item ID: ");
                 scanf("%d", &id);
+
                 printf("Enter quantity: ");
                 scanf("%d", &qty);
-                if (qty > 0) placeOrder(id, qty);
-                else printf("Invalid quantity!\n");
+
+                if (qty > 0)
+                    placeOrder(id, qty);
+                else
+                    printf("Invalid quantity!\n");
+
                 break;
             case 3:
                 showPending();
@@ -243,46 +274,61 @@ int main() {
                 showHistory();
                 break;
             case 6:
-                printf("Enter new item ID: ");
+                printf("Enter item ID: ");
                 scanf("%d", &id);
+
                 if (searchMenu(menuRoot, id) != NULL) {
-                    printf("Item ID already exists!\n");
-                } else {
-                    printf("Enter item name: ");
-                    // Clear input buffer
-                    int c;
-                    while ((c = getchar()) != '\n' && c != EOF);
-                    if (fgets(name, sizeof(name), stdin) != NULL) {
-                        // Remove trailing newline if present
-                        name[strcspn(name, "\n")] = 0;
-                    }
-                    printf("Enter item price: ");
-                    scanf("%f", &price);
-                    menuRoot = insertMenu(menuRoot, id, name, price);
-                    printf("Menu item added successfully!\n");
+                    printf("ID already exists!\n");
+                    break;
                 }
+
+                printf("Enter item name: ");
+
+                int c;
+                while ((c = getchar()) != '\n' && c != EOF);
+
+                fgets(name, sizeof(name), stdin);
+                name[strcspn(name, "\n")] = '\0';
+
+                printf("Enter item price: ");
+                scanf("%f", &price);
+
+                menuRoot = insertMenu(menuRoot, id, name, price);
+                printf("Menu item added successfully!\n");
+
                 break;
             case 7:
                 printf("\n--- Cafe Menu ---\n");
                 displayMenu(menuRoot);
                 printf("Enter item ID to delete: ");
                 scanf("%d", &id);
+
                 if (searchMenu(menuRoot, id) != NULL) {
                     menuRoot = deleteMenu(menuRoot, id);
                     printf("Item deleted successfully!\n");
                 } else {
                     printf("Item not found!\n");
                 }
+
                 break;
             case 8:
                 printf("\n--- Cafe Menu ---\n");
                 displayMenu(menuRoot);
-                printf("Enter item ID to mark unavailable: ");
+                printf("Enter item ID: ");
                 scanf("%d", &id);
-                markItemUnavailable(&menuRoot, id);
-                printf("Item marked unavailable.\n");
+
+                if (searchMenu(menuRoot, id) != NULL) {
+                    markItemUnavailable(&menuRoot, id);
+                    printf("Item marked unavailable.\n");
+                } else {
+                    printf("Item not found!\n");
+                }
                 break;
             case 9:
+                printf("\n--- Cancel Pending Order ---\n");
+                cancelOrder();
+                break;
+            case 10:
                 return 0;
             default:
                 printf("Invalid choice!\n");
