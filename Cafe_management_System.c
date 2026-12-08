@@ -2,166 +2,218 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct OrderNode {
-    int id;
-    char itemName[50];
+struct Node {
+    int id, qty;
+    char name[50];
     float price;
-    int quantity;
-    struct OrderNode *next;
-} OrderNode;
+    struct Node *next;
+    struct Node *prev;
+};
 
-OrderNode *menuHead = NULL;
-OrderNode *pendingHead = NULL;
-OrderNode *historyHead = NULL;
+struct Node *menu = NULL;
+struct Node *pending = NULL;
+struct Node *historyHead = NULL;
+struct Node *historyTail = NULL;
 
-OrderNode* createNode(int id, char name[], float price) {
-    OrderNode* n = (OrderNode*)malloc(sizeof(OrderNode));
-    if (!n) return NULL;
-    n->id = id;
-    strcpy(n->itemName, name);
-    n->price = price;
-    n->quantity = 1;
-    n->next = NULL;
-    return n;
+struct Node* createNode(int id, char name[], float price, int qty) {
+    struct Node *newNode = malloc(sizeof(struct Node));
+
+    if (newNode == NULL)
+        return NULL;
+
+    newNode->id = id;
+    strcpy(newNode->name, name);
+    newNode->price = price;
+    newNode->qty = qty;
+    newNode->next = NULL;
+    newNode->prev = NULL;
+
+    return newNode;
 }
 
-// Menu: add item to the end of the linked list
-void addMenuItem(int id, char name[], float price) {
-    OrderNode* n = createNode(id, name, price);
-    if (!n) return;
-    if (!menuHead) {
-        menuHead = n;
+void addMenu(int id, char name[], float price) {
+    struct Node *newNode = createNode(id, name, price, 1);
+
+    if (newNode == NULL) return;
+
+    if (menu == NULL) {
+        menu = newNode;
     } else {
-        OrderNode* temp = menuHead;
-        while (temp->next) temp = temp->next;
-        temp->next = n;
+        struct Node *temp = menu;
+
+        while (temp->next != NULL)
+            temp = temp->next;
+
+        temp->next = newNode;
+        newNode->prev = temp;
     }
 }
 
-// Find menu item by ID
-OrderNode* findMenuItem(int id) {
-    OrderNode* temp = menuHead;
-    while (temp) {
-        if (temp->id == id) return temp;
+void showMenu() {
+    struct Node *temp = menu;
+
+    printf("\n--- Cafe Menu ---\n");
+
+    while (temp != NULL) {
+        printf("%d. %s - $%.2f\n",
+               temp->id, temp->name, temp->price);
         temp = temp->next;
     }
-    return NULL;
 }
 
-// Place order: add new node to the rear of the pending list (FIFO)
 void placeOrder(int id, int qty) {
-    OrderNode* item = findMenuItem(id);
-    if (!item) {
-        printf("Item not found in menu.\n");
+    struct Node *temp = menu;
+
+    while (temp != NULL && temp->id != id)
+        temp = temp->next;
+
+    if (temp == NULL) {
+        printf("Item not found!\n");
         return;
     }
-    OrderNode* n = createNode(0, item->itemName, item->price);
-    n->quantity = qty;
-    // Add to pending list rear
-    if (!pendingHead) {
-        pendingHead = n;
+
+    struct Node *newNode =
+        createNode(id, temp->name, temp->price, qty);
+
+    if (newNode == NULL) return;
+
+    if (pending == NULL) {
+        pending = newNode;
     } else {
-        OrderNode* temp = pendingHead;
-        while (temp->next) temp = temp->next;
-        temp->next = n;
+        struct Node *p = pending;
+
+        while (p->next != NULL)
+            p = p->next;
+
+        p->next = newNode;
+        newNode->prev = p;
     }
-    printf("Order placed: %dx %s\n", qty, item->itemName);
+
+    printf("Order placed successfully!\n");
 }
 
-// Serve order: remove front node from pending, add to history
-void serveOrder() {
-    if (!pendingHead) {
-        printf("No orders to serve.\n");
-        return;
-    }
-    OrderNode* s = pendingHead;
-    pendingHead = pendingHead->next;
+void showPending() {
+    struct Node *temp = pending;
 
-    // Add to history list front (LIFO style, or could append to rear for FIFO history)
-    s->next = historyHead;
-    historyHead = s;
-
-    printf("Serving: %dx %s\n", s->quantity, s->itemName);
-}
-
-// Display pending orders (traverse linked list)
-void displayPending() {
     printf("\n--- Pending Orders ---\n");
-    if (!pendingHead) {
+
+    if (temp == NULL) {
         printf("No pending orders.\n");
         return;
     }
-    for (OrderNode* t = pendingHead; t; t = t->next) {
-        printf("ID: %d | %s | Qty: %d | $%.2f\n", t->id, t->itemName, t->quantity, t->price * t->quantity);
+
+    while (temp != NULL) {
+        printf("%s | Qty: %d | Total: $%.2f\n",
+               temp->name, temp->qty,
+               temp->price * temp->qty);
+
+        temp = temp->next;
     }
 }
 
-// Display history (traverse linked list)
-void displayHistory() {
+void serveOrder() {
+    if (pending == NULL) {
+        printf("No orders to serve.\n");
+        return;
+    }
+
+    struct Node *temp = pending;
+    pending = pending->next;
+    if (pending != NULL) {
+        pending->prev = NULL;
+    }
+
+    temp->next = NULL;
+    temp->prev = NULL;
+
+    if (historyHead == NULL) {
+        historyHead = historyTail = temp;
+    } else {
+        historyTail->next = temp;
+        temp->prev = historyTail;
+        historyTail = temp;
+    }
+
+    printf("Served: %s\n", temp->name);
+}
+
+void showHistory() {
+    struct Node *temp = historyHead;
+
     printf("\n--- Order History ---\n");
-    if (!historyHead) {
+
+    if (temp == NULL) {
         printf("No order history.\n");
         return;
     }
-    for (OrderNode* t = historyHead; t; t = t->next) {
-        printf("ID: %d | %s | Qty: %d | $%.2f\n", t->id, t->itemName, t->quantity, t->price * t->quantity);
+
+    while (temp != NULL) {
+        printf("%s | Qty: %d | Total: $%.2f\n",
+               temp->name, temp->qty,
+               temp->price * temp->qty);
+
+        temp = temp->next;
     }
 }
 
 int main() {
-    // Initialize menu
-    addMenuItem(101, "Espresso", 2.50);
-    addMenuItem(102, "Cappuccino", 3.50);
-    addMenuItem(103, "Latte", 4.00);
-    addMenuItem(104, "Croissant", 3.00);
-    addMenuItem(105, "Muffin", 2.75);
+    addMenu(101, "Espresso", 2.50);
+    addMenu(102, "Cappuccino", 3.50);
+    addMenu(103, "Latte", 4.00);
+    addMenu(104, "Croissant", 3.00);
+    addMenu(105, "Muffin", 2.75);
 
     int choice, id, qty;
+
     while (1) {
-        printf("\n1. Display Menu\n2. Place Order\n3. View Pending Orders\n4. Serve Order\n5. View History\n6. Exit\nChoice: ");
-        if (scanf("%d", &choice) != 1) break;
-        int c; while ((c = getchar()) != '\n' && c != EOF);
+        printf("\n1. Show Menu");
+        printf("\n2. Place Order");
+        printf("\n3. Pending Orders");
+        printf("\n4. Serve Order");
+        printf("\n5. Order History");
+        printf("\n6. Exit");
+
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+
         switch (choice) {
             case 1:
-                printf("\n--- Cafe Menu ---\n");
-                for (OrderNode* t = menuHead; t; t = t->next) {
-                    printf("ID: %d | %-15s | $%.2f\n", t->id, t->itemName, t->price);
-                }
+                showMenu();
                 break;
+
             case 2:
-                displayPending(); // just to show menu? no, place order needs menu view
-                // Let's just print menu quickly
-                printf("\n--- Cafe Menu ---\n");
-                for (OrderNode* t = menuHead; t; t = t->next) {
-                    printf("ID: %d | %-15s | $%.2f\n", t->id, t->itemName, t->price);
-                }
-                printf("Item ID: "); if (scanf("%d", &id) != 1) { while((c=getchar())!='\n'); break; }
-                printf("Quantity: "); if (scanf("%d", &qty) != 1 || qty < 1) { printf("Invalid.\n"); break; }
-                while ((c = getchar()) != '\n' && c != EOF);
-                placeOrder(id, qty);
+                showMenu();
+
+                printf("Enter item ID: ");
+                scanf("%d", &id);
+
+                printf("Enter quantity: ");
+                scanf("%d", &qty);
+
+                if (qty > 0)
+                    placeOrder(id, qty);
+                else
+                    printf("Invalid quantity!\n");
+
                 break;
+
             case 3:
-                displayPending();
+                showPending();
                 break;
+
             case 4:
                 serveOrder();
                 break;
+
             case 5:
-                displayHistory();
+                showHistory();
                 break;
+
             case 6:
-                // Free all nodes
-                while (menuHead) { OrderNode* t = menuHead; menuHead = menuHead->next; free(t); }
-                while (pendingHead) { OrderNode* t = pendingHead; pendingHead = pendingHead->next; free(t); }
-                while (historyHead) { OrderNode* t = historyHead; historyHead = historyHead->next; free(t); }
                 return 0;
+
             default:
-                printf("Invalid choice.\n");
+                printf("Invalid choice!\n");
         }
     }
-    // Free on exit
-    while (menuHead) { OrderNode* t = menuHead; menuHead = menuHead->next; free(t); }
-    while (pendingHead) { OrderNode* t = pendingHead; pendingHead = pendingHead->next; free(t); }
-    while (historyHead) { OrderNode* t = historyHead; historyHead = historyHead->next; free(t); }
-    return 0;
 }
