@@ -1,12 +1,37 @@
 # Cafe Management System in C
 
-A simple, robust terminal-based application to manage a cafe's operations, utilizing core Data Structures like Binary Search Trees, Queues, and Stacks.
+A comprehensive terminal-based Cafe Management System implemented in C, leveraging core data structures such as **Binary Search Trees (BST)** and **Doubly Linked Lists**.
 
-## Features
-- **Menu Management**: Uses a **Binary Search Tree (BST)** to store and display menu items efficiently.
-- **Order Processing**: Uses a **Queue** (First-In, First-Out) to manage pending customer orders.
-- **Order History**: Uses a **Stack** (Last-In, First-Out) to track served orders and maintain history.
-- **Robust Error Handling**: Includes input validation to prevent crashes from invalid user entries.
+## Features & Data Structures Used
+
+1. **Menu Management (Binary Search Tree - BST)**
+   - Store and organize menu items efficiently by Item ID.
+   - Automatically display menu items in sorted order via in-order traversal.
+   - **Add Menu Item**: Add new items dynamically with custom IDs, names, and prices.
+   - **Delete Menu Item**: Remove items from the menu tree.
+   - **Mark Item Unavailable**: Toggle item availability without completely deleting them from the menu.
+
+2. **Order Placement & Processing (Doubly Linked List)**
+   - **Place Order**: Select available menu items and specify quantities (with a maximum order limit of 100 pieces per order). Automatically computes and displays the total amount to pay.
+   - **Pending Orders**: Manage and view all current pending customer orders.
+   - **Cancel Order**: Cancel the last placed pending order from the linked list.
+   - **Serve Order**: Process pending orders and move them to the history log.
+   - **Order History**: Track served orders chronologically using a doubly linked list.
+
+3. **Robust Input Validation**
+   - Safe input handling via `scanf` and `fgets` to prevent infinite loops and crashes from invalid user inputs.
+
+## Main Menu Options
+1. Show Menu
+2. Place Order
+3. Pending Orders
+4. Serve Order
+5. Order History
+6. Add Menu Item
+7. Delete Menu Item
+8. Mark Item Unavailable
+9. Cancel Order
+10. Exit
 
 ## How to Compile and Run
 1. Ensure you have a C compiler installed (e.g., GCC).
@@ -25,5 +50,5 @@ A simple, robust terminal-based application to manage a cafe's operations, utili
    ```
 
 ## System Requirements
-- Any standard C compiler (GCC, Clang, etc.)
+- Any standard C compiler (GCC, Clang, MSVC, etc.)
 - POSIX-compliant terminal (Linux/macOS) or Windows console
