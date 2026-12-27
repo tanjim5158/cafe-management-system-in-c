@@ -51,7 +51,7 @@ struct MenuNode* insertMenu(struct MenuNode *root, int id, char name[], float pr
 struct MenuNode* searchMenu(struct MenuNode *root, int id) {
     if (root == NULL || root->id == id) return root;
     if (id < root->id) return searchMenu(root->left, id);
-    return searchMenu(root->right, id);
+    if(id>root->id) return searchMenu(root->right, id);
 }
 
 // Find the smallest node
@@ -98,7 +98,9 @@ struct MenuNode* deleteMenu(struct MenuNode *root, int id) {
 // Mark item unavailable
 void markItemUnavailable(struct MenuNode **root, int id) {
     if (*root == NULL) return;
-    if ((*root)->id == id)
+    if ((*root)->id == id && (*root)->available==0)
+        (*root)->available = 1;
+    else if ((*root)->id == id && (*root)->available==1)
         (*root)->available = 0;
     else if (id < (*root)->id)
         markItemUnavailable(&(*root)->left, id);
